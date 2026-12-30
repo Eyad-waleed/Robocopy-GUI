@@ -1,0 +1,41 @@
+name: Build Windows App
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore RobocopyGUI.csproj
+
+      - name: Build Release
+        run: dotnet build RobocopyGUI.csproj -c Release --no-restore
+
+      - name: Publish framework-dependent package
+        run: dotnet publish RobocopyGUI.csproj -c Release --no-self-contained -o publish/RobocopyGUI
+
+      - name: Copy registry templates
+        shell: pwsh
+        run: |
+          Copy-Item install.reg, uninstall.reg, README.md, LICENSE -Destination publish/RobocopyGUI/
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: RobocopyGUI-win-x64
+          path: publish/RobocopyGUI

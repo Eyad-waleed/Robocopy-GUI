@@ -1,0 +1,13 @@
+Windows Registry Editor Version 5.00
+
+; Remove per-user Robocopy GUI context menu entries
+[-HKEY_CURRENT_USER\Software\Classes\*\shell\CopyRobocopy]
+[-HKEY_CURRENT_USER\Software\Classes\Directory\shell\CopyRobocopy]
+[-HKEY_CURRENT_USER\Software\Classes\Directory\Background\shell\PasteRobocopy]
+[-HKEY_CURRENT_USER\Software\Classes\Directory\shell\PasteRobocopy]
+
+; Remove legacy all-users Robocopy GUI context menu entries (requires Admin to apply)
+[-HKEY_LOCAL_MACHINE\Software\Classes\*\shell\CopyRobocopy]
+[-HKEY_LOCAL_MACHINE\Software\Classes\Directory\shell\CopyRobocopy]
+[-HKEY_LOCAL_MACHINE\Software\Classes\Directory\Background\shell\PasteRobocopy]
+[-HKEY_LOCAL_MACHINE\Software\Classes\Directory\shell\PasteRobocopy]

@@ -1,0 +1,29 @@
+# Build artifacts
+bin/
+obj/
+build/
+dist/
+out/
+publish/
+
+# Legacy packaged folder & archives
+Robocopy gui/
+*.zip
+*.7z
+
+# Visual Studio / IDEs
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+
+# Logs & temp files
+*.log
+*.tmp
+*.bak
+Thumbs.db
+desktop.ini

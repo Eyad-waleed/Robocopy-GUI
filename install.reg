@@ -1,0 +1,33 @@
+Windows Registry Editor Version 5.00
+
+; Robocopy GUI - Per-User Explorer Context Menu Registration (No Admin Required)
+; Replace C:\\Path\\To\\Your\\App\\RobocopyGUI.exe with your actual exe path (or run .\build.ps1).
+; Uses \. suffix on paste commands to prevent Windows CRT quote-escaping bugs on drive roots (e.g. D:\).
+
+[HKEY_CURRENT_USER\Software\Classes\*\shell\CopyRobocopy]
+@="Copy with Robocopy"
+"Icon"="C:\\Path\\To\\Your\\App\\RobocopyGUI.exe,0"
+
+[HKEY_CURRENT_USER\Software\Classes\*\shell\CopyRobocopy\command]
+@="\"C:\\Path\\To\\Your\\App\\RobocopyGUI.exe\" --copy \"%1\""
+
+[HKEY_CURRENT_USER\Software\Classes\Directory\shell\CopyRobocopy]
+@="Copy with Robocopy"
+"Icon"="C:\\Path\\To\\Your\\App\\RobocopyGUI.exe,0"
+
+[HKEY_CURRENT_USER\Software\Classes\Directory\shell\CopyRobocopy\command]
+@="\"C:\\Path\\To\\Your\\App\\RobocopyGUI.exe\" --copy \"%1\""
+
+[HKEY_CURRENT_USER\Software\Classes\Directory\Background\shell\PasteRobocopy]
+@="Paste with Robocopy"
+"Icon"="C:\\Path\\To\\Your\\App\\RobocopyGUI.exe,0"
+
+[HKEY_CURRENT_USER\Software\Classes\Directory\Background\shell\PasteRobocopy\command]
+@="\"C:\\Path\\To\\Your\\App\\RobocopyGUI.exe\" --paste \"%V\\.\""
+
+[HKEY_CURRENT_USER\Software\Classes\Directory\shell\PasteRobocopy]
+@="Paste with Robocopy"
+"Icon"="C:\\Path\\To\\Your\\App\\RobocopyGUI.exe,0"
+
+[HKEY_CURRENT_USER\Software\Classes\Directory\shell\PasteRobocopy\command]
+@="\"C:\\Path\\To\\Your\\App\\RobocopyGUI.exe\" --paste \"%1\\.\""
