@@ -18,6 +18,10 @@
     <Product>Robocopy GUI</Product>
     <Title>Robocopy GUI</Title>
     <Description>A safe, modern Windows GUI and Explorer context-menu utility for Robocopy.</Description>
+    <Authors>Eyad-waleed</Authors>
+    <RepositoryUrl>https://github.com/Eyad-waleed/Robocopy-GUI</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
   </PropertyGroup>
 
   <ItemGroup>

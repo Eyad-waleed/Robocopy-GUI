@@ -1,6 +1,18 @@
 # Robocopy GUI
 
+[![Build & Release](https://github.com/Eyad-waleed/Robocopy-GUI/actions/workflows/build.yml/badge.svg)](https://github.com/Eyad-waleed/Robocopy-GUI/actions/workflows/build.yml)
+[![Latest Release](https://img.shields.io/github/v/release/Eyad-waleed/Robocopy-GUI?label=release)](https://github.com/Eyad-waleed/Robocopy-GUI/releases/latest)
+[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-0078D4?logo=windows)](https://github.com/Eyad-waleed/Robocopy-GUI/releases/latest)
+[![.NET](https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet)](https://dotnet.microsoft.com/download/dotnet/8.0)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
 A **safe, modern Windows GUI and Explorer context-menu utility** for Microsoft's `robocopy.exe`, built with .NET 8 WinForms and zero external NuGet dependencies.
+
+## Download
+
+Grab the latest pre-built Windows x64 package from the [**Releases page**](https://github.com/Eyad-waleed/Robocopy-GUI/releases/latest):
+- **`self-contained.zip`** *(recommended)* — standalone single-file `.exe`, no .NET runtime required.
+- **`framework-dependent.zip`** — smaller package, requires [.NET 8.0 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0).
 
 ## Why This Version Is Much Safer
 

@@ -1,14 +1,19 @@
-name: Build Windows App
+name: Build & Release
 
 on:
   push:
     branches: [ main ]
+    tags: [ 'v*' ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
+    name: Build Windows x64 Packages
     runs-on: windows-latest
 
     steps:
@@ -27,15 +32,71 @@ jobs:
         run: dotnet build RobocopyGUI.csproj -c Release --no-restore
 
       - name: Publish framework-dependent package
-        run: dotnet publish RobocopyGUI.csproj -c Release --no-self-contained -o publish/RobocopyGUI
+        run: dotnet publish RobocopyGUI.csproj -c Release --no-self-contained -o publish/framework-dependent
 
-      - name: Copy registry templates
+      - name: Publish self-contained single-file package
+        run: dotnet publish RobocopyGUI.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish/self-contained
+
+      - name: Package zip archives and checksums
         shell: pwsh
+        env:
+          VERSION_TAG: ${{ github.ref_name }}
         run: |
-          Copy-Item install.reg, uninstall.reg, README.md, LICENSE -Destination publish/RobocopyGUI/
+          New-Item -ItemType Directory -Force -Path artifacts | Out-Null
+          $safeTag = ($env:VERSION_TAG -replace '[^a-zA-Z0-9._-]', '-')
 
-      - name: Upload build artifact
+          foreach ($variant in @("framework-dependent", "self-contained")) {
+            $dir = "publish/$variant"
+            Copy-Item install.reg, uninstall.reg, README.md, LICENSE -Destination $dir -Force
+            $zipPath = "artifacts/RobocopyGUI-$safeTag-win-x64-$variant.zip"
+            Compress-Archive -Path "$dir/*" -DestinationPath $zipPath -Force
+          }
+
+          $checksumLines = Get-ChildItem artifacts -Filter "*.zip" | Sort-Object Name | ForEach-Object {
+            $hash = (Get-FileHash -Path $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$hash  $($_.Name)"
+          }
+          $checksumLines | Set-Content -Path artifacts/SHA256SUMS.txt -Encoding ascii
+          Get-ChildItem artifacts | Format-Table Name, Length -AutoSize
+
+      - name: Upload workflow artifacts
         uses: actions/upload-artifact@v4
         with:
           name: RobocopyGUI-win-x64
-          path: publish/RobocopyGUI
+          path: artifacts/*
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: RobocopyGUI-win-x64
+          path: artifacts
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Robocopy GUI ${{ github.ref_name }}
+          generate_release_notes: true
+          make_latest: true
+          files: |
+            artifacts/*.zip
+            artifacts/SHA256SUMS.txt
+          body: |
+            ## Downloads
+
+            - **`self-contained.zip`** *(recommended)* — Single-file Windows x64 executable; **no .NET runtime required**.
+            - **`framework-dependent.zip`** — Smaller build; requires the [.NET 8.0 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0).
+            - **`SHA256SUMS.txt`** — SHA-256 verification checksums for both archives.
+
+            ### Quick Start
+            1. Extract the zip to a permanent folder (e.g. `C:\Apps\RobocopyGUI`).
+            2. Run `RobocopyGUI.exe`.
+            3. *(Optional)* Open **Presets & Menu** → **Install (Current User — No Admin)** to add **Copy / Paste with Robocopy** to Windows Explorer.
